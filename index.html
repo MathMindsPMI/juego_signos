@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"="width=device-width, initial-scale=1.0">
+    <title>Juego de Números Enteros - Actividad Educativa Interactiva</title>
+    <meta name="description" content="Juego educativo interactivo para aprender operaciones con números enteros a través de cartas y problemas de la vida real">
+    <meta name="keywords" content="matemáticas, números enteros, educación, juego, estudiantes">
+    <meta name="author" content="Actividad Digitalizada">
+    
+    <!-- Open Graph para compartir en redes sociales -->
+    <meta property="og:title" content="Juego de Números Enteros">
+    <meta property="og:description" content="Actividad educativa interactiva para aprender operaciones con números enteros">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon (puedes agregar tu propio favicon) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">"
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 dark:text-gray-100 mb-2">🎯 Números Enteros</h1>
+            <p class="text-lg text-gray-600 dark:text-gray-400">Juego de cartas y problemas de la vida real</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="flex justify-center mb-8">
+            <div class="bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+                <button id="cardGameTab" class="px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-primary text-white">
+                    🃏 Juego de Cartas
+                </button>
+                <button id="problemsTab" class="px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    📝 Problemas
+                </button>
+            </div>
+        </nav>
+
+        <!-- Card Game Section -->
+        <div id="cardGameSection" class="space-y-6">
+            <!-- Game Setup -->
+            <div id="gameSetup" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">⚙️ Configuración del Juego</h2>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jugador 1:</label>
+                        <input type="text" id="player1Name" placeholder="Nombre del jugador 1" 
+                               class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jugador 2:</label>
+                        <input type="text" id="player2Name" placeholder="Nombre del jugador 2" 
+                               class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+                <button id="startGame" class="w-full bg-primary text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-primary/90 transition-colors">
+                    🚀 Iniciar Juego
+                </button>
+            </div>
+
+            <!-- Game Interface -->
+            <div id="gameInterface" class="hidden space-y-6">
+                <!-- Score Board -->
+                <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg p-6">
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <h3 id="player1Display" class="text-xl font-bold mb-2">Jugador 1</h3>
+                            <div class="text-3xl font-bold" id="player1Score">0</div>
+                            <div class="text-sm opacity-80">cartas ganadas</div>
+                        </div>
+                        <div>
+                            <h3 id="player2Display" class="text-xl font-bold mb-2">Jugador 2</h3>
+                            <div class="text-3xl font-bold" id="player2Score">0</div>
+                            <div class="text-sm opacity-80">cartas ganadas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Turn -->
+                <div class="text-center">
+                    <p class="text-lg text-gray-600 dark:text-gray-400">Turno de:</p>
+                    <h3 id="currentPlayer" class="text-2xl font-bold text-primary">Jugador 1</h3>
+                </div>
+
+                <!-- Cards Display -->
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">🎴 Cartas Actuales</h3>
+                    <div class="flex justify-center gap-4 mb-6">
+                        <div id="card1" class="bg-white dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-6 min-w-[80px] text-center shadow-lg">
+                            <div class="text-3xl font-bold text-gray-800 dark:text-gray-100">?</div>
+                        </div>
+                        <div class="flex items-center text-2xl font-bold text-gray-600 dark:text-gray-400">
+                            <span id="operation">+</span>
+                        </div>
+                        <div id="card2" class="bg-white dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-6 min-w-[80px] text-center shadow-lg">
+                            <div class="text-3xl font-bold text-gray-800 dark:text-gray-100">?</div>
+                        </div>
+                        <div class="flex items-center text-2xl font-bold text-gray-600 dark:text-gray-400">=</div>
+                        <div class="flex items-center">
+                            <input type="number" id="answerInput" placeholder="?" 
+                                   class="w-20 text-center text-2xl font-bold border-2 border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center gap-4">
+                        <button id="submitAnswer" class="bg-green-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors">
+                            ✅ Verificar Respuesta
+                        </button>
+                        <button id="nextRound" class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                            ➡️ Nueva Ronda
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Result -->
+                <div id="gameResult" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                    <p id="resultMessage" class="text-center text-lg font-semibold text-yellow-800 dark:text-yellow-200"></p>
+                </div>
+
+                <!-- Laws of Signs Reference -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+                    <h3 class="text-lg font-bold text-blue-800 dark:text-blue-200 mb-3">📚 Ley de los Signos</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm text-blue-700 dark:text-blue-300">
+                        <div>
+                            <h4 class="font-semibold mb-2">Suma:</h4>
+                            <ul class="space-y-1">
+                                <li>• (+) + (+) = (+)</li>
+                                <li>• (-) + (-) = (-)</li>
+                                <li>• (+) + (-) = mayor signo</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">Resta:</h4>
+                            <ul class="space-y-1">
+                                <li>• (+) - (+) = se opera</li>
+                                <li>• (-) - (-) = se suma el opuesto</li>
+                                <li>• (+) - (-) = se suma</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problems Section -->
+        <div id="problemsSection" class="hidden space-y-6">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6">📝 Problemas de la Vida Real</h2>
+                
+                <div class="space-y-6" id="problemsList">
+                    <!-- Problems will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            player1: { name: '', score: 0 },
+            player2: { name: '', score: 0 },
+            currentPlayer: 1,
+            currentCard1: 0,
+            currentCard2: 0,
+            currentOperation: '+',
+            isGameActive: false,
+            round: 0
+        };
+
+        // Problems data
+        const problems = [
+            {
+                title: "🌡️ Cambio de Temperatura",
+                problem: "En la mañana la temperatura era de 5°C. Al mediodía subió 8°C, pero en la noche bajó 12°C. ¿Cuál es la temperatura final?",
+                answer: 1,
+                solution: "5 + 8 - 12 = 13 - 12 = 1°C"
+            },
+            {
+                title: "🏦 Cuenta Bancaria",
+                problem: "María tenía $200 en su cuenta. Hizo un depósito de $150, pero luego pagó una factura de $280. ¿Cuál es su saldo actual?",
+                answer: 70,
+                solution: "200 + 150 - 280 = 350 - 280 = $70"
+            },
+            {
+                title: "🏔️ Altitud",
+                problem: "Un buzo está a 15 metros bajo el nivel del mar. Sube 8 metros, luego baja 5 metros más. ¿A qué profundidad se encuentra?",
+                answer: -12,
+                solution: "-15 + 8 - 5 = -7 - 5 = -12 metros (12 metros bajo el nivel del mar)"
+            },
+            {
+                title: "🎮 Puntuación del Juego",
+                problem: "En un videojuego, Luis ganó 45 puntos en el primer nivel, perdió 20 puntos en el segundo, y ganó 30 puntos en el tercero. ¿Cuál es su puntuación total?",
+                answer: 55,
+                solution: "45 - 20 + 30 = 25 + 30 = 55 puntos"
+            },
+            {
+                title: "📈 Acciones de la Bolsa",
+                problem: "El precio de una acción comenzó en $50. El lunes subió $12, el martes bajó $8, y el miércoles subió $5. ¿Cuál es el precio final?",
+                answer: 59,
+                solution: "50 + 12 - 8 + 5 = 62 - 8 + 5 = 54 + 5 = $59"
+            }
+        ];
+
+        // DOM elements
+        const cardGameTab = document.getElementById('cardGameTab');
+        const problemsTab = document.getElementById('problemsTab');
+        const cardGameSection = document.getElementById('cardGameSection');
+        const problemsSection = document.getElementById('problemsSection');
+        const gameSetup = document.getElementById('gameSetup');
+        const gameInterface = document.getElementById('gameInterface');
+        const startGameBtn = document.getElementById('startGame');
+        const submitAnswerBtn = document.getElementById('submitAnswer');
+        const nextRoundBtn = document.getElementById('nextRound');
+
+        // Tab switching
+        cardGameTab.addEventListener('click', () => switchTab('cardGame'));
+        problemsTab.addEventListener('click', () => switchTab('problems'));
+
+        function switchTab(tab) {
+            if (tab === 'cardGame') {
+                cardGameTab.className = "px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-primary text-white";
+                problemsTab.className = "px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700";
+                cardGameSection.classList.remove('hidden');
+                problemsSection.classList.add('hidden');
+            } else {
+                problemsTab.className = "px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 bg-primary text-white";
+                cardGameTab.className = "px-6 py-2 rounded-md text-sm font-medium transition-colors duration-200 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700";
+                problemsSection.classList.remove('hidden');
+                cardGameSection.classList.add('hidden');
+            }
+        }
+
+        // Game functions
+        function generateRandomNumber() {
+            return Math.floor(Math.random() * 21) - 10; // Numbers from -10 to 10
+        }
+
+        function generateOperation() {
+            return Math.random() < 0.5 ? '+' : '-';
+        }
+
+        function startGame() {
+            const player1Name = document.getElementById('player1Name').value.trim();
+            const player2Name = document.getElementById('player2Name').value.trim();
+
+            if (!player1Name || !player2Name) {
+                showCustomAlert('Por favor, ingresa los nombres de ambos jugadores');
+                return;
+            }
+
+            gameState.player1.name = player1Name;
+            gameState.player2.name = player2Name;
+            gameState.player1.score = 0;
+            gameState.player2.score = 0;
+            gameState.currentPlayer = 1;
+            gameState.isGameActive = true;
+            gameState.round = 0;
+
+            document.getElementById('player1Display').textContent = player1Name;
+            document.getElementById('player2Display').textContent = player2Name;
+
+            gameSetup.classList.add('hidden');
+            gameInterface.classList.remove('hidden');
+
+            newRound();
+        }
+
+        function newRound() {
+            gameState.round++;
+            gameState.currentCard1 = generateRandomNumber();
+            gameState.currentCard2 = generateRandomNumber();
+            gameState.currentOperation = generateOperation();
+
+            updateDisplay();
+            document.getElementById('answerInput').value = '';
+            document.getElementById('gameResult').classList.add('hidden');
+        }
+
+        function updateDisplay() {
+            const card1Color = gameState.currentCard1 >= 0 ? 'text-green-600' : 'text-red-600';
+            const card2Color = gameState.currentCard2 >= 0 ? 'text-green-600' : 'text-red-600';
+
+            document.getElementById('card1').innerHTML = `<div class="text-3xl font-bold ${card1Color}">${gameState.currentCard1}</div>`;
+            document.getElementById('card2').innerHTML = `<div class="text-3xl font-bold ${card2Color}">${gameState.currentCard2}</div>`;
+            document.getElementById('operation').textContent = gameState.currentOperation;
+
+            const currentPlayerName = gameState.currentPlayer === 1 ? gameState.player1.name : gameState.player2.name;
+            document.getElementById('currentPlayer').textContent = currentPlayerName;
+
+            document.getElementById('player1Score').textContent = gameState.player1.score;
+            document.getElementById('player2Score').textContent = gameState.player2.score;
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            let correctAnswer;
+
+            if (gameState.currentOperation === '+') {
+                correctAnswer = gameState.currentCard1 + gameState.currentCard2;
+            } else {
+                correctAnswer = gameState.currentCard1 - gameState.currentCard2;
+            }
+
+            if (isNaN(userAnswer)) {
+                showCustomAlert('Por favor, ingresa una respuesta válida');
+                return;
+            }
+
+            const resultDiv = document.getElementById('gameResult');
+            const resultMessage = document.getElementById('resultMessage');
+
+            if (userAnswer === correctAnswer) {
+                if (gameState.currentPlayer === 1) {
+                    gameState.player1.score += 2;
+                } else {
+                    gameState.player2.score += 2;
+                }
+                resultMessage.textContent = `¡Correcto! ${gameState.currentCard1} ${gameState.currentOperation} ${gameState.currentCard2} = ${correctAnswer}`;
+                resultDiv.className = "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4";
+                resultMessage.className = "text-center text-lg font-semibold text-green-800 dark:text-green-200";
+            } else {
+                resultMessage.textContent = `Incorrecto. La respuesta correcta es: ${gameState.currentCard1} ${gameState.currentOperation} ${gameState.currentCard2} = ${correctAnswer}`;
+                resultDiv.className = "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4";
+                resultMessage.className = "text-center text-lg font-semibold text-red-800 dark:text-red-200";
+            }
+
+            resultDiv.classList.remove('hidden');
+            updateDisplay();
+
+            // Switch player
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+
+            // Check for game end (after 10 rounds)
+            if (gameState.round >= 10) {
+                setTimeout(() => {
+                    endGame();
+                }, 2000);
+            }
+        }
+
+        function endGame() {
+            const winner = gameState.player1.score > gameState.player2.score ? gameState.player1.name : 
+                          gameState.player2.score > gameState.player1.score ? gameState.player2.name : 'Empate';
+            
+            let message;
+            if (winner === 'Empate') {
+                message = `¡Juego terminado! Es un empate con ${gameState.player1.score} cartas cada uno.`;
+            } else {
+                message = `¡Juego terminado! ${winner} gana con ${Math.max(gameState.player1.score, gameState.player2.score)} cartas.`;
+            }
+
+            showCustomAlert(message);
+            
+            gameInterface.classList.add('hidden');
+            gameSetup.classList.remove('hidden');
+        }
+
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Event listeners
+        startGameBtn.addEventListener('click', startGame);
+        submitAnswerBtn.addEventListener('click', checkAnswer);
+        nextRoundBtn.addEventListener('click', newRound);
+
+        // Enter key support for answer input
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Initialize problems section
+        function initializeProblems() {
+            const problemsList = document.getElementById('problemsList');
+            
+            problems.forEach((problem, index) => {
+                const problemDiv = document.createElement('div');
+                problemDiv.className = 'bg-white dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600';
+                problemDiv.innerHTML = `
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">${problem.title}</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${problem.problem}</p>
+                    <div class="flex gap-4 items-center mb-4">
+                        <input type="number" id="problem${index}Answer" placeholder="Tu respuesta" 
+                               class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <button onclick="checkProblemAnswer(${index})" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                            Verificar
+                        </button>
+                    </div>
+                    <div id="problem${index}Result" class="hidden">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3">
+                            <p class="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">Solución:</p>
+                            <p class="text-sm text-blue-700 dark:text-blue-300">${problem.solution}</p>
+                        </div>
+                    </div>
+                `;
+                problemsList.appendChild(problemDiv);
+            });
+        }
+
+        function checkProblemAnswer(problemIndex) {
+            const userAnswer = parseInt(document.getElementById(`problem${problemIndex}Answer`).value);
+            const resultDiv = document.getElementById(`problem${problemIndex}Result`);
+            const problem = problems[problemIndex];
+
+            if (isNaN(userAnswer)) {
+                showCustomAlert('Por favor, ingresa una respuesta válida');
+                return;
+            }
+
+            if (userAnswer === problem.answer) {
+                resultDiv.className = 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-3';
+                resultDiv.innerHTML = `
+                    <p class="text-sm font-semibold text-green-800 dark:text-green-200 mb-1">¡Correcto! ✅</p>
+                    <p class="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">Solución:</p>
+                    <p class="text-sm text-blue-700 dark:text-blue-300">${problem.solution}</p>
+                `;
+            } else {
+                resultDiv.className = 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3';
+                resultDiv.innerHTML = `
+                    <p class="text-sm font-semibold text-red-800 dark:text-red-200 mb-1">Incorrecto. La respuesta correcta es: ${problem.answer}</p>
+                    <p class="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">Solución:</p>
+                    <p class="text-sm text-blue-700 dark:text-blue-300">${problem.solution}</p>
+                `;
+            }
+
+            resultDiv.classList.remove('hidden');
+        }
+
+        // Initialize the app
+        initializeProblems();
+    </script>
+</body>
+</html>
